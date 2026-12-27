@@ -2,7 +2,7 @@
 // Önce kurulum betiği çalışmış olmalı. Gerekir: npm install --no-save playwright
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import http from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -100,6 +100,8 @@ const gonder = (mesaj) => {
   boy.writeUInt32LE(govde.length);
   kopru.stdin.write(Buffer.concat([boy, govde]));
 };
+const guncellemeKaydi = path.join(YARDIMCI, 'last-update.txt');
+rmSync(guncellemeKaydi, { force: true });
 gonder({ tip: 'goster', dosya: video.dosya });
 gonder({ tip: 'indir', id: 'yavas', adresler: [`${adres}/yavas.mp4`], sayfa: adres });
 let tampon = Buffer.alloc(0);
@@ -116,9 +118,17 @@ const sonuc = await new Promise((coz) => {
   });
 });
 assert.equal(sonuc.kod, 'iptal', JSON.stringify(sonuc));
-await new Promise((coz) => { setTimeout(coz, 1000); });
+if (MAC) { // Chrome bağlantıyı kesip açtığı süreci öldürür; başlamış güncelleme yine de biter.
+  assert.ok(!existsSync(guncellemeKaydi));
+  kopru.stdin.end();
+  kopru.kill('SIGKILL');
+  for (let i = 0; i < 120 && !existsSync(guncellemeKaydi); i += 1) await new Promise((coz) => { setTimeout(coz, 500); });
+  assert.ok(existsSync(guncellemeKaydi), 'güncelleme yarıda kaldı');
+  console.log('guncelleme tamam');
+}
+await new Promise((coz) => { setTimeout(coz, 3000); });
 const surecler = MAC ? execFileSync('ps', ['-Ao', 'args'], { encoding: 'utf8' }) : execFileSync('tasklist', { encoding: 'utf8' });
-assert.doesNotMatch(surecler, /yt-dlp(_macos|\.exe)/);
+assert.doesNotMatch(surecler, /yt-dlp(_macos|\.exe)|HoverMediaDownloader\/helper\/bridge/);
 console.log('iptal tamam');
 
 kopru.stdin.end();

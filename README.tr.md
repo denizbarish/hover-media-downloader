@@ -42,7 +42,7 @@ DRM korumalı içerik ve süren canlı yayınlar indirilmez.
 
 Betik dosyaları kullanıcı klasöründeki `HoverMediaDownloader` klasörüne kopyalar, [yt-dlp](https://github.com/yt-dlp/yt-dlp) ile ffmpeg'i ([Windows sürümü](https://github.com/BtbN/FFmpeg-Builds), [macOS sürümü](https://github.com/eugeneware/ffmpeg-static)) indirip SHA-256 özetlerini denetler ve yardımcı programı Chrome, Edge, Brave ve Chromium'a tanıtır. Eklenti yalnız Chrome ve Chromium'da denendi.
 
-**macOS desteği deneysel:** kurulum, video ve MP3 indirme GitHub'ın Apple çipli ve Intel Mac'lerinde Chromium ile otomatik deneniyor, ama henüz kimse kendi Mac'indeki Chrome'da doğrulamadı. macOS, Chrome'un İndirilenler klasörüne erişmesine izin isteyebilir; izin ver. Çalışmayan bir şey olursa issue aç.
+**macOS desteği deneysel:** kurulum, video ve MP3 indirme GitHub'ın Apple çipli ve Intel Mac'lerinde Chromium ile otomatik deneniyor, ama henüz kimse kendi Mac'indeki Chrome'da doğrulamadı. macOS, yardımcı program için (büyük olasılıkla "node" adıyla) İndirilenler klasörüne erişim izni isteyebilir; izin ver. Çalışmayan bir şey olursa issue aç.
 
 **Güncelleme:** yeni sürümü indirip 2. adımı tekrarla, sonra eklentiyi yenile.
 **Kaldırma:** Windows'ta `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall`, macOS'te `bash install.sh --uninstall`

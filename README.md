@@ -42,7 +42,7 @@ You need [Node.js](https://nodejs.org/) 22 or later and about 400 MB of free spa
 
 The script copies the files to `HoverMediaDownloader` in your user folder, downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg ([Windows build](https://github.com/BtbN/FFmpeg-Builds), [macOS build](https://github.com/eugeneware/ffmpeg-static)) and checks their SHA-256 hashes, then registers the helper program for Chrome, Edge, Brave and Chromium. The extension has been tested only in Chrome and Chromium.
 
-**macOS support is experimental:** installing and downloading video and MP3 are tested automatically on GitHub's Apple silicon and Intel Macs with Chromium, but nobody has confirmed it in Chrome on a personal Mac yet. macOS may ask once whether Chrome can access your Downloads folder; allow it. Please open an issue if something does not work.
+**macOS support is experimental:** installing and downloading video and MP3 are tested automatically on GitHub's Apple silicon and Intel Macs with Chromium, but nobody has confirmed it in Chrome on a personal Mac yet. macOS may ask once whether the helper program (probably shown as "node") can access your Downloads folder; allow it. Please open an issue if something does not work.
 
 **Update:** download the new version, repeat step 2, then reload the extension.
 **Uninstall:** `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall` on Windows, `bash install.sh --uninstall` on macOS.

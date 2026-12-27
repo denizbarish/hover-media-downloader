@@ -5,7 +5,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
-import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
@@ -101,6 +101,8 @@ export async function guncelle(bin) {
     await mkdir(gecici, { recursive: true });
     await writeFile(zip, paket);
     await calistir(TAR, ['-xf', zip, '-C', gecici], { windowsHide: true });
+    // Chrome'un açtığı süreçlerin yazdığı dosyalar karantinaya girebilir; özeti az önce doğrulandı.
+    if (MAC) await calistir('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', gecici]).catch(() => {});
     if (!await calisiyor(gecici, surum)) throw new Error('Yeni yt-dlp çalışmadı');
     if (existsSync(hedef)) {
       if (await calisiyor(hedef, surum)) return false; // Başka bir köprü önce bitirdi.
@@ -151,9 +153,17 @@ export async function araclariKur(bin) {
   if (!FFMPEG_ARACLARI.every((ad) => existsSync(path.join(bin, ad)))) await ffmpegKur(bin);
 }
 
-// Kullanılan klasör Windows'ta yeniden adlandırılamaz; böylece çalışan sürüm yarım silinmez.
+// Kullanılan klasör Windows'ta yeniden adlandırılamaz; böylece çalışan sürüm yarım silinmez. Mac buna
+// izin verir; orada eski sürüm, yenisi kurulduktan bir gün sonra silinir.
 export async function eskiSurumleriSil(bin) {
-  for (const ad of surumler(bin).filter((s) => existsSync(path.join(bin, s, EXE))).slice(1)) {
+  if (!existsSync(bin)) return;
+  const birGunluk = async (ad) => Date.now() - (await stat(path.join(bin, ad)).catch(() => null))?.mtimeMs > 24 * 3600_000;
+  for (const ad of readdirSync(bin).filter((s) => /^(gecici|silinecek)-/.test(s))) { // Yarıda ölen süreçten kalan.
+    if (await birGunluk(ad)) await rm(path.join(bin, ad), { recursive: true, force: true }).catch(() => {});
+  }
+  const [yeni, ...eskiler] = surumler(bin).filter((s) => existsSync(path.join(bin, s, EXE)));
+  if (!yeni || (MAC && !await birGunluk(yeni))) return;
+  for (const ad of eskiler) {
     const silinecek = path.join(bin, `silinecek-${ad}-${process.pid}`);
     await rename(path.join(bin, ad), silinecek)
       .then(() => rm(silinecek, { recursive: true, force: true }))

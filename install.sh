@@ -27,6 +27,13 @@ NODE="$(command -v node || true)"
                       "Node.js bulunamadı. Önce Node.js 22 ya da üstünü kurun: https://nodejs.org"
 [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -ge 22 ] || dur "Node.js 22 or later is required." "Node.js 22 ya da üstü gerekiyor."
 
+# Chrome, yardımcıyı kabuğun ortamı olmadan açar. asdf gibi ara betikler orada çalışmaz, fnm'nin yolu
+# oturumla birlikte silinir; bunlarda gerçek yol yazılır. Homebrew'da yazılmaz: sürümlü yol yükseltmede kırılır.
+yalin() { env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$1" --version >/dev/null 2>&1; }
+case "$NODE" in *fnm_multishells*) NODE="$("$NODE" -p process.execPath)" ;; esac
+yalin "$NODE" || NODE="$("$NODE" -p process.execPath)"
+yalin "$NODE" || dur "Node.js does not run outside your terminal: $NODE" "Node.js terminal dışında çalışmıyor: $NODE"
+
 KAYNAK="$(cd "$(dirname "$0")" && pwd -P)"
 mkdir -p "$HEDEF/helper"
 if [ "$KAYNAK" != "$(cd "$HEDEF" && pwd -P)" ]; then
@@ -41,9 +48,10 @@ yaz "Checking yt-dlp and ffmpeg (about 100 MB is downloaded the first time)..." 
 "$NODE" "$HEDEF/helper/tools.mjs" || dur "Could not install yt-dlp or ffmpeg. Check your internet connection and try again." \
                                         "yt-dlp ya da ffmpeg kurulamadı. İnternet bağlantınızı denetleyip yeniden deneyin."
 
-# Chrome, yardımcıyı kabuğun PATH'i olmadan açar; Node'un tam yolu bu yüzden yazılır.
+# exec yok: Chrome bağlantıyı kesince açtığı süreci öldürür. Ölen bu kabuk olur; Node, süren yt-dlp
+# güncellemesini bitirip kendisi kapanır.
 KOPRU="$HEDEF/helper/bridge.sh"
-printf '#!/bin/bash\nexec %q "$(dirname "$0")/bridge.mjs"\n' "$NODE" > "$KOPRU"
+printf '#!/bin/bash\n%q "$(dirname "$0")/bridge.mjs"\n' "$NODE" > "$KOPRU"
 chmod 755 "$KOPRU"
 
 # Eklenti kimliği, manifest'teki açık anahtarın SHA-256 özetinden türetilir.

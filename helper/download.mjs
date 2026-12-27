@@ -250,7 +250,7 @@ export async function indir({ adresler, sayfa, klasor, cerezler, gif, tekOge, ba
   if (!ytdlp) throw new IndirmeHatasi('eksik-arac');
 
   // Yarım parçalar, çerez dosyası ve GIF'in kaynak videosu burada durur; her durumda silinir.
-  const gecici = await mkdtemp(path.join(tmpdir(), GECICI_ONEK));
+  const gecici = await mkdtemp(path.join(tmpdir(), `${GECICI_ONEK}${process.pid}-`));
   let ilkHata;
   try {
     for (const adres of uygun) {
@@ -307,11 +307,17 @@ export async function indir({ adresler, sayfa, klasor, cerezler, gif, tekOge, ba
   }
 }
 
+function yasiyor(pid) {
+  try { return process.kill(pid, 0); } catch (hata) { return hata.code === 'EPERM'; }
+}
+
 // Süreç aniden kapandıysa geride kalmış çerez dosyalarını siler.
 export async function eskiCerezleriSil() {
   const kok = tmpdir();
   for (const ad of await readdir(kok)) {
     if (!ad.startsWith(GECICI_ONEK)) continue;
+    const pid = Number(/^(\d+)-/.exec(ad.slice(GECICI_ONEK.length))?.[1]);
+    if (pid && yasiyor(pid)) continue; // Başka bir köprünün uzun süren indirmesi.
     const yol = path.join(kok, ad);
     const bilgi = await stat(yol).catch(() => null);
     if (bilgi && Date.now() - bilgi.mtimeMs > 3600_000) await rm(yol, { recursive: true, force: true }).catch(() => {});

@@ -1,6 +1,6 @@
 // Çalıştırma: node --test "tests/*.test.mjs"
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -124,7 +124,12 @@ test('en yeni çalışır sürüm seçilir, eskisi silinir', async () => {
   mkdirSync(path.join(bin, 'yt-dlp-2027.01.01')); // exe'si karantinaya alınmış sürüm
   mkdirSync(path.join(bin, 'gecici-1'));
   assert.equal(etkinYtdlp(bin), path.join(bin, 'yt-dlp-2026.12.12', EXE));
+  const oncekiGun = new Date(Date.now() - 25 * 3600_000);
+  mkdirSync(path.join(bin, 'gecici-2'));
+  for (const ad of ['yt-dlp-2026.12.12', 'gecici-2']) utimesSync(path.join(bin, ad), oncekiGun, oncekiGun);
   await eskiSurumleriSil(bin);
+  assert.ok(!existsSync(path.join(bin, 'gecici-2')));
+  assert.ok(existsSync(path.join(bin, 'gecici-1'))); // Süren bir kurulum olabilir.
   assert.ok(!existsSync(path.join(bin, 'yt-dlp-2026.9.30')));
   assert.ok(existsSync(etkinYtdlp(bin)));
   rmSync(bin, { recursive: true });
