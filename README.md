@@ -1,72 +1,80 @@
-# Medya İndirici
+# Hover Media Downloader
 
-Gördüğün videoyu, görseli ya da GIF'i tek tıkla indiren Chrome eklentisi. İmleci medyanın üstüne getir, çıkan düğmeye bas; dosya İndirilenler klasörüne iner.
+**A Chrome extension that downloads the video, image or GIF under your cursor with one click.** Works on YouTube, TikTok (no watermark), Instagram, X (Twitter) and most other sites, and can save audio only as MP3. Runs on Windows, powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org/).
 
-*A Chrome extension (Windows) that saves the video, image or GIF under your cursor with one click, powered by yt-dlp and ffmpeg. The interface is in Turkish.*
+[Türkçe](README.tr.md)
 
-## Özellikler
+![Download buttons on a video, with a progress bar showing size and time left](docs/screenshot-en.jpg)
 
-- Video, H.264 MP4 olarak en iyi kalitede iner; görselin sayfadaki en büyük sürümü seçilir.
-- Yalnız sesi MP3 olarak indirme.
-- TikTok'ta filigransız sürüm, X'te GIF'ler gerçek `.gif` olarak.
-- İlerleme çubuğu, boyut, kalan süre ve iptal.
-- Özel kuralı olmayan sitelerde (örneğin haber siteleri) sayfadaki HLS ve DASH yayınlarını bulur.
-- Sunucu yok: indirme kendi bilgisayarında yapılır.
+## Features
 
-DRM korumalı içerik ve süren canlı yayınlar indirilmez.
+- Saves video in the best available quality as an MP4 that prefers H.264, and picks the largest version of an image.
+- Saves audio only as MP3.
+- Gets the watermark-free version on TikTok, and saves GIFs from X as real `.gif` files.
+- Shows progress, size and time left, and lets you cancel.
+- Finds HLS and DASH streams on sites without special support, such as news sites.
+- Has no server: everything is downloaded by your own computer.
+- Interface in English and Turkish, following your browser language.
 
-### Denenen siteler
+DRM-protected content and ongoing live streams are not supported.
 
-| Site | Durum |
+### Tested sites
+
+| Site | Status |
 |---|---|
-| YouTube | Video ve MP3 denendi |
-| TikTok, Instagram | Video denendi |
-| X | Video denendi, GIF gerçek sitede denenmedi |
-| Bluesky, haber sitesi (AA) | Görsel denendi |
-| Reddit, Vimeo | Denemede giriş istedi; giriş yapılmış hesapla denenmedi |
-| Facebook, Pinterest, LinkedIn | Denenmedi |
+| YouTube | Video and MP3 tested |
+| TikTok, Instagram | Video tested |
+| X (Twitter) | Video tested, GIF not yet tested on the live site |
+| Bluesky, a news site (AA) | Images tested |
+| Reddit, Vimeo | Asked for a login in our test; not tested while logged in |
+| Facebook, Pinterest, LinkedIn | Not tested |
 
-## Kurulum (Windows 10 ve 11)
+## Install (Windows 10 and 11)
 
-[Node.js](https://nodejs.org/) 22 ya da üstü ve yaklaşık 400 MB boş alan gerekir. Yönetici izni gerekmez.
+You need [Node.js](https://nodejs.org/) 22 or later and about 400 MB of free space. Admin rights are not needed.
 
-1. Depoyu indir (Code, Download ZIP) ve klasöre çıkar ya da `git clone` ile al.
-2. Klasörde çalıştır: `powershell -ExecutionPolicy Bypass -File kur.ps1`
-3. `chrome://extensions` sayfasında Geliştirici modu'nu aç.
-4. "Paketlenmemiş öğe yükle" ile `%USERPROFILE%\MedyaIndirici\eklenti` klasörünü seç.
+1. Download this repository (Code, Download ZIP) and extract it, or use `git clone`.
+2. In that folder, run `powershell -ExecutionPolicy Bypass -File install.ps1`
+3. Open `chrome://extensions` and turn on Developer mode.
+4. Click "Load unpacked" and select `%USERPROFILE%\HoverMediaDownloader\extension`.
 
-Betik dosyaları `%USERPROFILE%\MedyaIndirici` klasörüne kopyalar, [yt-dlp](https://github.com/yt-dlp/yt-dlp) ile [ffmpeg](https://github.com/BtbN/FFmpeg-Builds)'i indirip SHA-256 özetlerini denetler ve yardımcı programı Chrome, Edge, Brave ve Chromium'a tanıtır. Eklenti yalnız Chrome'da denendi.
+The script copies the files to `%USERPROFILE%\HoverMediaDownloader`, downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://github.com/BtbN/FFmpeg-Builds) and checks their SHA-256 hashes, then registers the helper program for Chrome, Edge, Brave and Chromium. The extension has been tested only in Chrome and Chromium.
 
-**Güncelleme:** yeni sürümü indirip 2. adımı tekrarla, sonra eklentiyi yenile.
-**Kaldırma:** `powershell -ExecutionPolicy Bypass -File kur.ps1 -Kaldir`
+**Update:** download the new version, repeat step 2, then reload the extension.
+**Uninstall:** `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall`
 
-## Kullanım
+## Usage
 
-- İmleci medyanın üstüne getir, sol üstte çıkan düğmeye bas. Nota düğmesi yalnız sesi indirir.
-- Sağ tık, "Medyayı İndir".
-- Alt+Shift+D ya da araç çubuğu simgesi: imlecin altındaki, yoksa ekrandaki en büyük medya.
+- Move the cursor over the media and click the button at its top left. The note button saves audio only.
+- Or right-click and choose "Download Media".
+- Or press Alt+Shift+D or click the toolbar icon to save the media under the cursor, or the largest one on screen.
 
-## Gizlilik ve izinler
+Files are saved to your Downloads folder.
 
-- Eklenti her sitede çalıştığı için bütün sitelere erişim ister. Veri toplamaz, kendine ait bir sunucusu yoktur.
-- Oturum çerezleri yalnız site giriş isterse ve yalnız o sayfanın sitesi için kullanılır; geçici dosyaya yazılır, iş bitince silinir.
-- yt-dlp, indirmelerden sonra en sık üç günde bir resmi sürümünden güncellenir.
+## Privacy and permissions
 
-## Geliştirme
+- The extension asks for access to all sites because it works on all sites. It collects no data and has no server of its own.
+- Your login cookies are used only when a site asks for a login, and only for the site of the page you are on. They are written to a temporary file that is deleted when the download ends.
+- yt-dlp is updated from its official releases after a download, at most once every three days.
 
-- `eklenti/platform.js`: sitelerin gönderi adresi ve büyük görsel kuralları. Yeni site buraya eklenir.
-- `eklenti/icerik.js`: düğmeler ve bildirimler.
-- `eklenti/arka.js`: görsel indirme, ağda video adresi yakalama, yardımcıyla iletişim.
-- `yardimci/kopru.mjs`: Chrome native messaging köprüsü.
-- `yardimci/indir.mjs`: yt-dlp ve ffmpeg çağrıları, ilerleme hesabı.
-- `yardimci/guncelle.mjs`: yt-dlp ve ffmpeg'in indirilmesi ve güncellenmesi.
+## Development
 
-Test: `node --test "testler/*.test.mjs"`
+Code comments and internal names are in Turkish.
 
-## Sorumluluk
+- `extension/platforms.js`: rules for post links and large images on each site. Add new sites here.
+- `extension/content.js`: buttons and notifications.
+- `extension/background.js`: image downloads, finding streams in network traffic, talking to the helper.
+- `extension/_locales/`: interface text. To add a language, copy `en`, translate `messages.json` and set `locale` to your language code.
+- `helper/bridge.mjs`: Chrome native messaging bridge.
+- `helper/download.mjs`: runs yt-dlp and ffmpeg, calculates progress.
+- `helper/update.mjs`: installs and updates yt-dlp and ffmpeg.
 
-Yalnız indirme hakkın olan içerikler için kullan. Telif hakkına ve sitelerin kullanım koşullarına uymak kullanıcının sorumluluğundadır. Bu proje, adı geçen platformlarla bağlantılı değildir.
+Run the tests with `node --test "tests/*.test.mjs"`
 
-## Lisans
+## Responsible use
 
-[MIT](LICENSE). yt-dlp ve ffmpeg bu depoda dağıtılmaz; kurulumda kendi lisanslarıyla indirilir.
+Only download content you have the right to download. You are responsible for following copyright law and each site's terms. This project is not affiliated with any of the platforms named here.
+
+## License
+
+[MIT](LICENSE). yt-dlp and ffmpeg are not included in this repository; they are downloaded during installation under their own licenses. Screenshots show [Big Buck Bunny](https://peach.blender.org/), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

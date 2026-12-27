@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Medya İndirici",
-  "version": "1.0.0",
-  "description": "Gördüğün görseli ve videoyu tek tıkla indirir.",
+  "name": "Hover Media Downloader",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxv7fF9BxDigWMxjDum8N5VP96Yaua1Wyrj27VxOAxDQLp7yPxBEbaIfGKHU6x6mHkEBorRVtjvcSL2cSzNlrI9pdKY/Qk/AMjWGRqDln4Zfzg59p07Sw4AlcPWpaDW0r72S7b8yYwm6zudER0Vwi5wXN5GulQm9CgezN/RtdYCJzuEScPrduaoOtm/ZUKRxiTg9s9/nlkZmaEIjOnL15TCnmiZ/vjx0ueRcdDEtE17oRU/vbU0GlVeU2O43S0X+JPthgAMTrXm91VG1V9rdjjHrFA+iPI2XHw/o5xAufp585fX0arf4A0TMbh/3ZUkwoqiwhUu2bHk34NwoIZqzO2QIDAQAB",
   "minimum_chrome_version": "120",
   "permissions": [
@@ -19,7 +20,7 @@
     "<all_urls>"
   ],
   "background": {
-    "service_worker": "arka.js"
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
@@ -28,8 +29,8 @@
         "https://*/*"
       ],
       "js": [
-        "platform.js",
-        "icerik.js"
+        "platforms.js",
+        "content.js"
       ],
       "all_frames": true,
       "match_about_blank": true,
@@ -37,24 +38,24 @@
     }
   ],
   "icons": {
-    "16": "ikon16.png",
-    "48": "ikon48.png",
-    "128": "ikon128.png"
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
   },
   "action": {
-    "default_title": "Medyayı İndir",
+    "default_title": "__MSG_downloadMedia__",
     "default_icon": {
-      "16": "ikon16.png",
-      "48": "ikon48.png",
-      "128": "ikon128.png"
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
     }
   },
   "commands": {
-    "indir": {
+    "download": {
       "suggested_key": {
         "default": "Alt+Shift+D"
       },
-      "description": "İmlecin altındaki medyayı indir"
+      "description": "__MSG_commandDescription__"
     }
   }
 }

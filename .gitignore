@@ -1,7 +1,7 @@
-yardimci/bin/
-yardimci/ayar.json
-yardimci/guncelleme.txt
-yardimci/kopru.bat
-yardimci/com.medya_indirici.yardimci.json
+helper/bin/
+helper/config.json
+helper/last-update.txt
+helper/bridge.bat
+helper/com.hover_media_downloader.helper.json
 node_modules/
 *.pem

@@ -6,11 +6,11 @@ import { copyFile, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { etkinYtdlp } from './guncelle.mjs';
+import { etkinYtdlp } from './update.mjs';
 
 export const BIN = path.join(path.dirname(fileURLToPath(import.meta.url)), 'bin');
 const FFMPEG = path.join(BIN, 'ffmpeg.exe');
-const GECICI_ONEK = 'medya-indirici-';
+const GECICI_ONEK = 'hover-media-';
 
 export class IndirmeHatasi extends Error {
   constructor(kod, ayrinti = '') {

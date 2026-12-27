@@ -117,18 +117,12 @@ async function ffmpegKur(bin) {
 }
 
 // Eksik ya da çalışmayan araçları indirir; çalışanlara dokunmaz.
-export async function araclariKur(bin, haber) {
+export async function araclariKur(bin) {
   await mkdir(bin, { recursive: true });
   const etkin = etkinYtdlp(bin);
   const klasor = etkin && path.dirname(etkin);
-  if (!klasor || !await calisiyor(klasor, path.basename(klasor).slice('yt-dlp-'.length))) {
-    haber('yt-dlp indiriliyor (yaklaşık 25 MB)');
-    await guncelle(bin);
-  }
-  if (!FFMPEG_ARACLARI.every((ad) => existsSync(path.join(bin, ad)))) {
-    haber('ffmpeg indiriliyor (yaklaşık 210 MB), bağlantıya göre birkaç dakika sürebilir');
-    await ffmpegKur(bin);
-  }
+  if (!klasor || !await calisiyor(klasor, path.basename(klasor).slice('yt-dlp-'.length))) await guncelle(bin);
+  if (!FFMPEG_ARACLARI.every((ad) => existsSync(path.join(bin, ad)))) await ffmpegKur(bin);
 }
 
 // Kullanılan klasör Windows'ta yeniden adlandırılamaz; böylece çalışan sürüm yarım silinmez.

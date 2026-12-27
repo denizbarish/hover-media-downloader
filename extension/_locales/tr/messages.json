@@ -1,0 +1,131 @@
+{
+  "extDescription": {
+    "message": "Videonun, görselin ya da GIF'in üstüne gelip tek tıkla indirin. YouTube, TikTok, Instagram, X ve çoğu sitede çalışır."
+  },
+  "locale": {
+    "message": "tr"
+  },
+  "downloadMedia": {
+    "message": "Medyayı İndir"
+  },
+  "commandDescription": {
+    "message": "İmlecin altındaki medyayı indir"
+  },
+  "downloadVideo": {
+    "message": "Videoyu İndir"
+  },
+  "downloadImage": {
+    "message": "Görseli İndir"
+  },
+  "downloadAudio": {
+    "message": "Yalnız Sesi İndir (MP3)"
+  },
+  "preparingVideo": {
+    "message": "Video hazırlanıyor"
+  },
+  "preparingAudio": {
+    "message": "Ses hazırlanıyor"
+  },
+  "downloadingVideo": {
+    "message": "Video indiriliyor"
+  },
+  "downloadingAudio": {
+    "message": "Ses indiriliyor"
+  },
+  "downloadingImage": {
+    "message": "Görsel indiriliyor"
+  },
+  "merging": {
+    "message": "Görüntü ve ses birleştiriliyor"
+  },
+  "convertingMp3": {
+    "message": "MP3 hazırlanıyor"
+  },
+  "convertingGif": {
+    "message": "GIF hazırlanıyor"
+  },
+  "doneVideo": {
+    "message": "Video indirildi"
+  },
+  "doneAudio": {
+    "message": "Ses indirildi"
+  },
+  "doneImage": {
+    "message": "Görsel indirildi"
+  },
+  "doneVideos": {
+    "message": "$1 video indirildi"
+  },
+  "doneAudios": {
+    "message": "$1 ses indirildi"
+  },
+  "elapsed": {
+    "message": "$1 geçti"
+  },
+  "remaining": {
+    "message": "$1 kaldı"
+  },
+  "seconds": {
+    "message": "$1 sn"
+  },
+  "minutes": {
+    "message": "$1 dk $2 sn"
+  },
+  "hours": {
+    "message": "$1 sa $2 dk"
+  },
+  "cancel": {
+    "message": "İptal Et"
+  },
+  "retry": {
+    "message": "Tekrar Dene"
+  },
+  "showInFolder": {
+    "message": "Klasörde Göster"
+  },
+  "close": {
+    "message": "Kapat"
+  },
+  "errorHelperMissing": {
+    "message": "Yardımcı program kurulu değil. Kurulum betiğini çalıştırın."
+  },
+  "errorToolMissing": {
+    "message": "İndirme aracı yenileniyor. Bir dakika sonra yeniden deneyin."
+  },
+  "errorHelperClosed": {
+    "message": "Yardımcı program kapandı."
+  },
+  "errorNoAudio": {
+    "message": "Bu videoda ses yok."
+  },
+  "errorLogin": {
+    "message": "Bu içerik için sitede oturum açmanız gerekiyor."
+  },
+  "errorFormat": {
+    "message": "Filigransız ya da uygun bir sürüm bulunamadı."
+  },
+  "errorNotFound": {
+    "message": "Burada indirilebilir medya bulunamadı."
+  },
+  "errorRemoved": {
+    "message": "İçerik kaldırılmış ya da erişilemiyor."
+  },
+  "errorBlocked": {
+    "message": "Site bu içeriği bulunduğunuz bağlantıya kapatmış."
+  },
+  "errorConnection": {
+    "message": "Bağlantı kurulamadı."
+  },
+  "errorAmbiguous": {
+    "message": "Sayfada birden çok video var. İstediğiniz videoyu oynatıp yeniden deneyin."
+  },
+  "errorDrm": {
+    "message": "Bu video kopya korumalı (DRM), indirilemez."
+  },
+  "errorLive": {
+    "message": "Canlı yayın bitmeden indirilemez."
+  },
+  "errorUnknown": {
+    "message": "İndirilemedi."
+  }
+}

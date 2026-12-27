@@ -3,12 +3,12 @@ import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eskiSurumleriSil, etkinYtdlp, guncelle } from './guncelle.mjs';
-import { BIN, eskiCerezleriSil, indir } from './indir.mjs';
+import { eskiSurumleriSil, etkinYtdlp, guncelle } from './update.mjs';
+import { BIN, eskiCerezleriSil, indir } from './download.mjs';
 
 const KOK = path.dirname(fileURLToPath(import.meta.url));
-const { klasor } = JSON.parse(readFileSync(path.join(KOK, 'ayar.json'), 'utf8').replace(/^\uFEFF/, ''));
-const GUNCELLEME_KAYDI = path.join(KOK, 'guncelleme.txt');
+const { folder: klasor } = JSON.parse(readFileSync(path.join(KOK, 'config.json'), 'utf8').replace(/^\uFEFF/, ''));
+const GUNCELLEME_KAYDI = path.join(KOK, 'last-update.txt');
 const GUNCELLEME_ARALIGI = 3 * 24 * 3600_000;
 
 const BILDIRIM_ARALIGI = 400;

@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
-import { beklenenOzet, eskiSurumleriSil, etkinYtdlp } from '../yardimci/guncelle.mjs';
-import { dosyaSablonu, gecerliAdres, hataKodu, ilerlemeOlcer, indir, mp3Olcer, netscapeCerezleri, yonlendiren, ytdlpArgumanlari } from '../yardimci/indir.mjs';
+import { beklenenOzet, eskiSurumleriSil, etkinYtdlp } from '../helper/update.mjs';
+import { dosyaSablonu, gecerliAdres, hataKodu, ilerlemeOlcer, indir, mp3Olcer, netscapeCerezleri, yonlendiren, ytdlpArgumanlari } from '../helper/download.mjs';
 
 const ortam = vm.createContext({ URL, URLSearchParams });
-vm.runInContext(readFileSync(new URL('../eklenti/platform.js', import.meta.url), 'utf8'), ortam);
+vm.runInContext(readFileSync(new URL('../extension/platforms.js', import.meta.url), 'utf8'), ortam);
 const { adrestenKalici, buyukSurumler, srcsetEnBuyuk } = ortam.MedyaPlatform;
 
 test('gönderi adresleri sade kalıcı adrese çevrilir', () => {
@@ -165,4 +165,17 @@ test('MP3 dönüştürmesinde yüzde ve kalan süre ffmpeg çıktısından hesap
   ikinci('  Duration: 00:01:40.00, start: 0');
   ikinci('out_time_us=50000000');
   assert.deepEqual([gelen[1].yuzde, gelen[1].kalan], [75, undefined]);
+});
+
+test('her dilde aynı metinler vardır ve kodun istediği her metin tanımlıdır', () => {
+  const oku = (yol) => readFileSync(new URL(`../extension/${yol}`, import.meta.url), 'utf8');
+  const [en, tr] = ['en', 'tr'].map((dil) => JSON.parse(oku(`_locales/${dil}/messages.json`)));
+  assert.deepEqual(Object.keys(tr), Object.keys(en));
+  for (const anahtar of Object.keys(en)) {
+    const yerler = (m) => (m[anahtar].message.match(/\$\d/g) ?? []).sort().join();
+    assert.equal(yerler(tr), yerler(en), anahtar);
+  }
+  const kod = oku('content.js') + oku('background.js') + oku('manifest.json');
+  const istenen = [...kod.matchAll(/yazi\('(\w+)'|getMessage\('(\w+)'|: '(error\w+)'|__MSG_(\w+)__/g)].map((e) => e.slice(1).find(Boolean));
+  for (const anahtar of istenen) assert.ok(en[anahtar], anahtar);
 });

@@ -1,0 +1,131 @@
+{
+  "extDescription": {
+    "message": "Hover over any video, image or GIF and save it with one click. Works on YouTube, TikTok, Instagram, X and most other sites."
+  },
+  "locale": {
+    "message": "en"
+  },
+  "downloadMedia": {
+    "message": "Download Media"
+  },
+  "commandDescription": {
+    "message": "Download the media under the cursor"
+  },
+  "downloadVideo": {
+    "message": "Download Video"
+  },
+  "downloadImage": {
+    "message": "Download Image"
+  },
+  "downloadAudio": {
+    "message": "Download Audio Only (MP3)"
+  },
+  "preparingVideo": {
+    "message": "Preparing video"
+  },
+  "preparingAudio": {
+    "message": "Preparing audio"
+  },
+  "downloadingVideo": {
+    "message": "Downloading video"
+  },
+  "downloadingAudio": {
+    "message": "Downloading audio"
+  },
+  "downloadingImage": {
+    "message": "Downloading image"
+  },
+  "merging": {
+    "message": "Merging video and audio"
+  },
+  "convertingMp3": {
+    "message": "Creating MP3"
+  },
+  "convertingGif": {
+    "message": "Creating GIF"
+  },
+  "doneVideo": {
+    "message": "Video downloaded"
+  },
+  "doneAudio": {
+    "message": "Audio downloaded"
+  },
+  "doneImage": {
+    "message": "Image downloaded"
+  },
+  "doneVideos": {
+    "message": "$1 videos downloaded"
+  },
+  "doneAudios": {
+    "message": "$1 audio files downloaded"
+  },
+  "elapsed": {
+    "message": "$1 elapsed"
+  },
+  "remaining": {
+    "message": "$1 left"
+  },
+  "seconds": {
+    "message": "$1 sec"
+  },
+  "minutes": {
+    "message": "$1 min $2 sec"
+  },
+  "hours": {
+    "message": "$1 hr $2 min"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "retry": {
+    "message": "Try Again"
+  },
+  "showInFolder": {
+    "message": "Show in Folder"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "errorHelperMissing": {
+    "message": "The helper program is not installed. Run the install script."
+  },
+  "errorToolMissing": {
+    "message": "The download tool is being updated. Try again in a minute."
+  },
+  "errorHelperClosed": {
+    "message": "The helper program closed."
+  },
+  "errorNoAudio": {
+    "message": "This video has no sound."
+  },
+  "errorLogin": {
+    "message": "You need to log in to this site to download this."
+  },
+  "errorFormat": {
+    "message": "No watermark-free or suitable version was found."
+  },
+  "errorNotFound": {
+    "message": "No downloadable media was found here."
+  },
+  "errorRemoved": {
+    "message": "This content was removed or is unavailable."
+  },
+  "errorBlocked": {
+    "message": "The site blocks this content for your connection."
+  },
+  "errorConnection": {
+    "message": "Could not connect."
+  },
+  "errorAmbiguous": {
+    "message": "There are several videos on this page. Play the one you want, then try again."
+  },
+  "errorDrm": {
+    "message": "This video is copy-protected (DRM) and cannot be downloaded."
+  },
+  "errorLive": {
+    "message": "A live stream can be downloaded only after it ends."
+  },
+  "errorUnknown": {
+    "message": "Download failed."
+  }
+}

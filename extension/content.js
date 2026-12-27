@@ -5,21 +5,24 @@
   const YOUTUBE_OYNATICI = '#movie_player, #shorts-player';
   const EN_KUCUK = 120;
   const DURGUN_SURE = 2500;
+  // Metinler _locales klasöründedir; dil, tarayıcının dilinden gelir.
+  const yazi = (anahtar, ...degerler) => chrome.i18n.getMessage(anahtar, degerler.map(String));
+  const DIL = yazi('locale');
   const HATALAR = {
-    'yardimci-yok': 'Yardımcı program kurulu değil. Kurulum betiğini çalıştırın.',
-    'eksik-arac': 'İndirme aracı yenileniyor. Bir dakika sonra yeniden deneyin.',
-    'yardimci-kapandi': 'Yardımcı program kapandı.',
-    'ses-yok': 'Bu videoda ses yok.',
-    'giris-gerekli': 'Bu içerik için sitede oturum açmanız gerekiyor.',
-    'bicim-yok': 'Filigransız ya da uygun bir sürüm bulunamadı.',
-    bulunamadi: 'Burada indirilebilir medya bulunamadı.',
-    kaldirilmis: 'İçerik kaldırılmış ya da erişilemiyor.',
-    engelli: 'Site bu içeriği bulunduğunuz bağlantıya kapatmış.',
-    baglanti: 'Bağlantı kurulamadı.',
-    belirsiz: 'Sayfada birden çok video var. İstediğiniz videoyu oynatıp yeniden deneyin.',
-    drm: 'Bu video kopya korumalı (DRM), indirilemez.',
-    canli: 'Canlı yayın bitmeden indirilemez.',
-    bilinmiyor: 'İndirilemedi.',
+    'yardimci-yok': 'errorHelperMissing',
+    'eksik-arac': 'errorToolMissing',
+    'yardimci-kapandi': 'errorHelperClosed',
+    'ses-yok': 'errorNoAudio',
+    'giris-gerekli': 'errorLogin',
+    'bicim-yok': 'errorFormat',
+    bulunamadi: 'errorNotFound',
+    kaldirilmis: 'errorRemoved',
+    engelli: 'errorBlocked',
+    baglanti: 'errorConnection',
+    belirsiz: 'errorAmbiguous',
+    drm: 'errorDrm',
+    canli: 'errorLive',
+    bilinmiyor: 'errorUnknown',
   };
 
   const STIL = `
@@ -108,7 +111,7 @@
   const adlandir = (d, ad) => { d.title = ad; d.setAttribute('aria-label', ad); };
   const dugme = dugmeYap(IKON_INDIR, false);
   const sesDugmesi = dugmeYap(IKON_SES, true);
-  adlandir(sesDugmesi, 'Yalnız Sesi İndir (MP3)');
+  adlandir(sesDugmesi, yazi('downloadAudio'));
   dugmeler.append(dugme, sesDugmesi);
   dugmeKatmani.golge.append(dugmeler);
 
@@ -222,7 +225,7 @@
     dugmeler.style.top = `${Math.min(Math.max(r.top, 0) + 12 + kaydir, innerHeight - 52)}px`;
     if (el === hedef) return;
     hedef = el;
-    adlandir(dugme, video ? 'Videoyu İndir' : 'Görseli İndir');
+    adlandir(dugme, yazi(video ? 'downloadVideo' : 'downloadImage'));
     oneGetir(dugmeKatmani);
   }
 
@@ -325,21 +328,21 @@
 
   function boyut(bayt) {
     const [bolen, birim] = bayt >= 1e9 ? [1e9, 'GB'] : [1e6, 'MB'];
-    return { sayi: (n) => (n / bolen).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), birim };
+    return { sayi: (n) => (n / bolen).toLocaleString(DIL, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), birim };
   }
   function sureMetni(sn) {
-    if (sn < 60) return `${sn} sn`;
-    if (sn < 3600) return `${Math.floor(sn / 60)} dk ${sn % 60} sn`;
-    return `${Math.floor(sn / 3600)} sa ${Math.floor((sn % 3600) / 60)} dk`;
+    if (sn < 60) return yazi('seconds', sn);
+    if (sn < 3600) return yazi('minutes', Math.floor(sn / 60), sn % 60);
+    return yazi('hours', Math.floor(sn / 3600), Math.floor((sn % 3600) / 60));
   }
   function asamaAyrintisi({ inen, toplam, kalan }) {
     const { sayi, birim } = boyut(toplam ?? inen ?? 0);
     const miktar = inen !== undefined && (toplam ? `${sayi(inen)} / ${sayi(toplam)} ${birim}` : `${sayi(inen)} ${birim}`);
-    return [miktar, kalan !== undefined && `${sureMetni(Math.max(1, kalan))} kaldı`].filter(Boolean).join(', ');
+    return [miktar, kalan !== undefined && yazi('remaining', sureMetni(Math.max(1, kalan)))].filter(Boolean).join(', ');
   }
 
   // Yüzdesi bilinmeyen aşamada çubuk akar ve geçen süre sayılır.
-  function asamaGoster(k, d, ad) {
+  function asamaGoster(k, d, tur) {
     const asama = d.asama ?? 'hazirlik';
     if (asama !== k.asama) {
       k.asama = asama;
@@ -348,16 +351,16 @@
       k.ayrinti.textContent = '';
       if (asama !== 'indirme') {
         const bas = Date.now();
-        k.sayac = setInterval(() => { if (!k.belli) k.ayrinti.textContent = `${sureMetni(Math.round((Date.now() - bas) / 1000))} geçti`; }, 1000);
+        k.sayac = setInterval(() => { if (!k.belli) k.ayrinti.textContent = yazi('elapsed', sureMetni(Math.round((Date.now() - bas) / 1000))); }, 1000);
       }
     }
     const sira = d.adet > 1 ? ` (${d.sira}/${d.adet})` : '';
     const baslik = {
-      hazirlik: d.tur === 'gorsel' ? 'Görsel indiriliyor' : `${ad} hazırlanıyor`,
-      indirme: `${ad} indiriliyor${sira}`,
-      birlestirme: 'Görüntü ve ses birleştiriliyor',
-      mp3: `MP3 hazırlanıyor${sira}`,
-      gif: 'GIF hazırlanıyor',
+      hazirlik: yazi(tur === 'Image' ? 'downloadingImage' : `preparing${tur}`),
+      indirme: yazi(`downloading${tur}`) + sira,
+      birlestirme: yazi('merging'),
+      mp3: yazi('convertingMp3') + sira,
+      gif: yazi('convertingGif'),
     }[asama];
     if (k.metin.textContent !== baslik) k.metin.textContent = baslik;
     const belli = d.yuzde !== undefined;
@@ -365,7 +368,7 @@
     if (belli || asama === 'indirme') k.ayrinti.textContent = asamaAyrintisi(d);
     // Tahmini toplam büyüyebilir; çubuk aynı aşamada geri gitmez.
     if (belli) k.enYuksek = Math.max(k.enYuksek, d.yuzde);
-    k.yuzde.textContent = belli ? `%${k.enYuksek}` : '';
+    k.yuzde.textContent = belli ? (k.enYuksek / 100).toLocaleString(DIL, { style: 'percent' }) : '';
     k.cubuk.classList.toggle('belirsiz', !belli);
     k.cubuk.setAttribute('aria-label', baslik);
     if (belli) {
@@ -378,15 +381,15 @@
     // Kullanıcının kapattığı bildirimi ilerleme mesajı yeniden açmaz, sonuç açar.
     if (!acik.has(d.id) && d.durum === 'iniyor' && d.asama) return;
     const k = acik.get(d.id) ?? bildirimAc(d.id);
-    const ad = { gorsel: 'Görsel', ses: 'Ses' }[d.tur] ?? 'Video';
-    const eylem = (yazi, islev) => { k.eylem.hidden = !yazi; k.eylem.style.display = yazi ? '' : 'none'; k.eylem.textContent = yazi ?? ''; k.eylem.onclick = islev ?? null; };
+    const tur = { gorsel: 'Image', ses: 'Audio' }[d.tur] ?? 'Video';
+    const eylem = (etiket, islev) => { k.eylem.hidden = !etiket; k.eylem.style.display = etiket ? '' : 'none'; k.eylem.textContent = etiket ?? ''; k.eylem.onclick = islev ?? null; };
     k.cubuk.hidden = d.durum !== 'iniyor';
     k.kapatma.onclick = k.kaldir;
-    k.kapatma.setAttribute('aria-label', 'Kapat');
+    k.kapatma.setAttribute('aria-label', yazi('close'));
 
     if (d.durum === 'iniyor') {
-      asamaGoster(k, d, ad);
-      if (d.tur !== 'gorsel') eylem('İptal Et', () => chrome.runtime.sendMessage({ tip: 'iptal', id: d.id }));
+      asamaGoster(k, d, tur);
+      if (d.tur !== 'gorsel') eylem(yazi('cancel'), () => chrome.runtime.sendMessage({ tip: 'iptal', id: d.id }));
       else eylem(null);
       return;
     }
@@ -395,12 +398,12 @@
     k.yuzde.textContent = '';
     k.ayrinti.textContent = '';
     if (d.durum === 'bitti') {
-      k.metin.textContent = d.adet > 1 ? `${d.adet} ${d.tur === 'ses' ? 'ses' : 'video'} indirildi` : `${ad} indirildi`;
-      eylem('Klasörde Göster', () => { chrome.runtime.sendMessage({ tip: 'goster', dosya: d.dosya, indirmeNo: d.indirmeNo }); k.kaldir(); });
+      k.metin.textContent = d.adet > 1 ? yazi(`done${tur}s`, d.adet) : yazi(`done${tur}`);
+      eylem(yazi('showInFolder'), () => { chrome.runtime.sendMessage({ tip: 'goster', dosya: d.dosya, indirmeNo: d.indirmeNo }); k.kaldir(); });
     } else {
-      k.metin.textContent = HATALAR[d.kod] ?? HATALAR.bilinmiyor;
+      k.metin.textContent = yazi(HATALAR[d.kod] ?? HATALAR.bilinmiyor);
       const denenebilir = !['drm', 'canli', 'bulunamadi', 'kaldirilmis', 'ses-yok'].includes(d.kod);
-      eylem(denenebilir ? 'Tekrar Dene' : null, () => { chrome.runtime.sendMessage({ tip: 'tekrar', id: d.id }); k.kaldir(); });
+      eylem(denenebilir ? yazi('retry') : null, () => { chrome.runtime.sendMessage({ tip: 'tekrar', id: d.id }); k.kaldir(); });
     }
     clearTimeout(k.sure);
     k.sure = setTimeout(k.kaldir, d.durum === 'bitti' ? 6000 : 10_000);

@@ -1,5 +1,5 @@
 // Arka plan: görselleri doğrudan, videoları yardımcı program üzerinden indirir.
-const YARDIMCI = 'com.medya_indirici.yardimci';
+const YARDIMCI = 'com.hover_media_downloader.helper';
 const GORSEL_KABUL = 'image/jpeg,image/png,image/gif,image/*;q=0.8';
 const UZANTI = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/avif': 'avif', 'image/svg+xml': 'svg', 'image/bmp': 'bmp' };
 
@@ -107,7 +107,7 @@ async function agdanBul(sekme, kare, sure) {
 /* İndirme */
 
 const dosyaAdi = (metin) =>
-  (metin ?? '').replace(/[\\/:*?"<>|~\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 90).replace(/^[. ]+|[. ]+$/g, '') || 'gorsel';
+  (metin ?? '').replace(/[\\/:*?"<>|~\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 90).replace(/^[. ]+|[. ]+$/g, '') || 'image';
 
 const yerelAg = (host) =>
   /^(localhost|.*\.local|0\.0\.0\.0|127\..*|10\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*|\[.*\])$/.test(host);
@@ -279,13 +279,13 @@ async function enIyisiniIndir(sekme) {
   chrome.tabs.sendMessage(sekme.id, { tip: 'en-iyi' }, { frameId: kare }).catch(() => {});
 }
 chrome.action.onClicked.addListener(enIyisiniIndir);
-chrome.commands.onCommand.addListener((komut, sekme) => { if (komut === 'indir' && sekme) enIyisiniIndir(sekme); });
+chrome.commands.onCommand.addListener((komut, sekme) => { if (komut === 'download' && sekme) enIyisiniIndir(sekme); });
 
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll();
-  chrome.contextMenus.create({ id: 'indir', title: 'Medyayı İndir', contexts: ['page', 'image', 'video', 'link'], documentUrlPatterns: ['http://*/*', 'https://*/*'] });
+  chrome.contextMenus.create({ id: 'indir', title: chrome.i18n.getMessage('downloadMedia'), contexts: ['page', 'image', 'video', 'link'], documentUrlPatterns: ['http://*/*', 'https://*/*'] });
   // Kurulumdan önce açık olan sekmeler yenilenmeden çalışsın.
   for (const sekme of await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] })) {
-    chrome.scripting.executeScript({ target: { tabId: sekme.id, allFrames: true }, files: ['platform.js', 'icerik.js'] }).catch(() => {});
+    chrome.scripting.executeScript({ target: { tabId: sekme.id, allFrames: true }, files: ['platforms.js', 'content.js'] }).catch(() => {});
   }
 });
