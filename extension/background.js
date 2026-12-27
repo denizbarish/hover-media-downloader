@@ -75,6 +75,8 @@ function yerelAg(host) {
   // "10.ornek.com" bir IP değil, herkesin alabileceği bir alan adıdır.
   return /^\d+(\.\d+){3}$/.test(ad) ? YEREL_IP.test(ad) : YEREL_AD.test(ad);
 }
+// Hedefte bütün IPv6 adresleri engellenir; sayfa ise yalnız gerçekten yerel bir IPv6'daysa güvenilir sayılır.
+const yerelSayfa = (host) => yerelAg(host) && (!host.startsWith('[') || /^\[(::1\]|f[cd][\da-f]{2}:|fe[89ab][\da-f]:)/i.test(host));
 
 // Adres denetimi yönlendirmeleri göremez. Bu kurallar eklentinin kendi isteklerinde her adımda
 // işler; yerel bir sayfadaki medya için istenen adrese ayrıca izin verilir.
@@ -165,7 +167,7 @@ const dosyaAdi = (metin) =>
 // İnternetteki bir sayfa, tıklama üzerinden kullanıcının modemine ya da yerel ağına istek attıramaz.
 function izinliAdres(adres, sayfa) {
   if (adres.startsWith('data:image/')) return true;
-  return /^https?:/.test(adres) && (!yerelAg(new URL(adres).hostname) || yerelAg(new URL(sayfa).hostname));
+  return /^https?:/.test(adres) && (!yerelAg(new URL(adres).hostname) || yerelSayfa(new URL(sayfa).hostname));
 }
 
 function icerikTuru(tip, bayt) {
