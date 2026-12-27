@@ -210,14 +210,30 @@
   let durgunluk = null;
   let sonBakis = 0;
   let bakis = null;
+  let kare = 0;
   let sonKaydirma = -Infinity;
 
+  const kutu = (el) => (el.closest(YOUTUBE_OYNATICI) ?? el).getBoundingClientRect();
+  // Medya, scroll olayı olmadan da kayabilir, silinebilir ya da başka karta taşınabilir (YouTube önizlemesi).
+  // Düğme açıkken yeri her karede izlenir; imlecin altından çıkan medyanın düğmesi kapanır.
+  function izle(onceki) {
+    kare = requestAnimationFrame(() => {
+      const r = kutu(hedef);
+      const kaydi = ['left', 'top', 'width', 'height'].some((k) => Math.abs(r[k] - onceki[k]) > 1);
+      if (kaydi) {
+        if (!imlec || noktadakiMedya(imlec.x, imlec.y) !== hedef) return gizle();
+        goster(hedef);
+      }
+      izle(kaydi ? r : onceki);
+    });
+  }
   function gizle() {
+    cancelAnimationFrame(kare);
     hedef = null;
     if (dugmeKatmani.kok.matches(':popover-open')) dugmeKatmani.kok.hidePopover();
   }
   function goster(el) {
-    const r = (el.closest(YOUTUBE_OYNATICI) ?? el).getBoundingClientRect();
+    const r = kutu(el);
     // TikTok sol üstte kendi ses düğmesini gösterir.
     const kaydir = /(^|\.)tiktok\.com$/.test(location.hostname) && el instanceof HTMLVideoElement ? 56 : 0;
     const video = el instanceof HTMLVideoElement;
@@ -230,6 +246,8 @@
     hedef = el;
     adlandir(dugme, yazi(video ? 'downloadVideo' : 'downloadImage'));
     oneGetir(dugmeKatmani);
+    cancelAnimationFrame(kare);
+    izle(r);
   }
 
   // blob: adresi yalnız bu sayfada okunabilir, arka plana içerik olarak verilir.
@@ -261,6 +279,7 @@
   function kapat() {
     clearTimeout(bakis);
     clearTimeout(durgunluk);
+    cancelAnimationFrame(kare);
     for (const k of acik.values()) { clearTimeout(k.sure); clearInterval(k.sayac); }
     denetim.abort();
     dugmeKatmani.kok.remove();
