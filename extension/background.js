@@ -69,12 +69,15 @@ chrome.tabs.onRemoved.addListener(agiUnut);
 /* Yerel ağ koruması */
 
 const yerelAg = (host) =>
-  /^(localhost|.*\.localhost|.*\.local|0\.0\.0\.0|127\..*|10\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*|\[.*\])$/.test(host.toLowerCase().replace(/\.+$/, ''));
+  /^([^.]+|.*\.(localhost|local|lan|internal|home\.arpa)|(.*\.)?fritz\.box|(0|10|127)\..*|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*|\[.*\])$/.test(host.toLowerCase().replace(/\.+$/, ''));
 
 // Adres denetimi yönlendirmeleri göremez. Bu kurallar eklentinin kendi isteklerinde her adımda
 // işler; yerel bir sayfadaki medya için istenen adrese ayrıca izin verilir.
 const YEREL_KALIPLAR = [
-  '^https?://([^/]*\\.)?(localhost|local)\\.?(:[0-9]+)?/',
+  '^https?://[^./:]+\\.?(:[0-9]+)?/',
+  '^https?://[^/]*\\.(localhost|local|lan|internal|home\\.arpa)\\.?(:[0-9]+)?/',
+  '^https?://([^/]*\\.)?fritz\\.box\\.?(:[0-9]+)?/',
+  '^https?://100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.[0-9.]+(:[0-9]+)?/',
   '^https?://(0|10|127)\\.[0-9.]+(:[0-9]+)?/',
   '^https?://(192\\.168|169\\.254)\\.[0-9.]+(:[0-9]+)?/',
   '^https?://172\\.(1[6-9]|2[0-9]|3[01])\\.[0-9.]+(:[0-9]+)?/',
