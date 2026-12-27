@@ -1,0 +1,35 @@
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node --test "tests/*.test.mjs"
+      - if: runner.os == 'macOS'
+        run: bash install.sh
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: ./install.ps1
+      - run: npm install --no-save --no-package-lock playwright@1
+      - run: npx playwright install chromium
+      - run: node tests/e2e.mjs
+      - if: runner.os == 'macOS'
+        name: Uninstall
+        run: |
+          bash install.sh --uninstall
+          test ! -e "$HOME/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.hover_media_downloader.helper.json"

@@ -8,15 +8,26 @@ import { existsSync, readdirSync } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { gunzipSync } from 'node:zlib';
 
 const calistir = promisify(execFile);
 const DEPO = 'https://github.com/yt-dlp/yt-dlp/releases';
-const PAKET = 'yt-dlp_win.zip';
+const MAC = process.platform === 'darwin';
+const PAKET = MAC ? 'yt-dlp_macos.zip' : 'yt-dlp_win.zip';
+export const EXE = MAC ? 'yt-dlp_macos' : 'yt-dlp.exe';
 const FFMPEG_DEPO = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest';
 const FFMPEG_PAKET = 'ffmpeg-master-latest-win64-gpl.zip';
-const FFMPEG_ARACLARI = ['ffmpeg.exe', 'ffprobe.exe'];
-const TAR = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
-const EXE = 'yt-dlp.exe';
+// Mac için resmi paket yok; sürüm ve özetler bu yüzden burada sabittir.
+const FFMPEG_MAC_DEPO = 'https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1';
+const FFMPEG_MAC_OZETLERI = {
+  'ffmpeg-darwin-arm64.gz': '8923876afa8db5585022d7860ec7e589af192f441c56793971276d450ed3bbfa',
+  'ffprobe-darwin-arm64.gz': 'd986a8ec7b030899fe66a8a288ed809a3543338705a3ce178cfb85869c5d80be',
+  'ffmpeg-darwin-x64.gz': '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106',
+  'ffprobe-darwin-x64.gz': 'd4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186',
+};
+export const FFMPEG_ARACLARI = MAC ? ['ffmpeg', 'ffprobe'] : ['ffmpeg.exe', 'ffprobe.exe'];
+// İkisi de zip açabilen bsdtar'dır.
+const TAR = MAC ? '/usr/bin/tar' : path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
 
 function surumler(bin) {
   return readdirSync(bin)
@@ -48,12 +59,14 @@ async function al(adres) {
   return Buffer.from(await yanit.arrayBuffer());
 }
 
+function denetle(paket, ozet, ad) {
+  if (createHash('sha256').update(paket).digest('hex') !== ozet) throw new Error(`${ad} paketinin özeti tutmuyor`);
+  return paket;
+}
+
 async function paketAl(adres, ozetAdresi, ad) {
   const [paket, liste] = await Promise.all([al(adres), al(ozetAdresi)]);
-  if (createHash('sha256').update(paket).digest('hex') !== beklenenOzet(liste.toString('utf8'), ad)) {
-    throw new Error(`${ad} paketinin özeti tutmuyor`);
-  }
-  return paket;
+  return denetle(paket, beklenenOzet(liste.toString('utf8'), ad), ad);
 }
 
 // Virüs tarayıcısı, yeni çalıştırılmış dosyayı kısa süre açık tutabilir.
@@ -99,14 +112,26 @@ export async function guncelle(bin) {
   return true;
 }
 
-async function ffmpegKur(bin) {
+async function macFfmpegAc(gecici) {
+  await Promise.all(FFMPEG_ARACLARI.map(async (arac) => {
+    const ad = `${arac}-darwin-${process.arch}.gz`;
+    const paket = denetle(await al(`${FFMPEG_MAC_DEPO}/${ad}`), FFMPEG_MAC_OZETLERI[ad], ad);
+    await writeFile(path.join(gecici, arac), gunzipSync(paket), { mode: 0o755 });
+  }));
+}
+
+async function winFfmpegAc(gecici, zip) {
   const paket = await paketAl(`${FFMPEG_DEPO}/${FFMPEG_PAKET}`, `${FFMPEG_DEPO}/checksums.sha256`, FFMPEG_PAKET);
+  await writeFile(zip, paket);
+  await calistir(TAR, ['-xf', zip, '-C', gecici, '--strip-components', '2', ...FFMPEG_ARACLARI.map((ad) => `*/bin/${ad}`)], { windowsHide: true });
+}
+
+async function ffmpegKur(bin) {
   const gecici = path.join(bin, `gecici-ffmpeg-${process.pid}`);
   const zip = `${gecici}.zip`;
   try {
     await mkdir(gecici, { recursive: true });
-    await writeFile(zip, paket);
-    await calistir(TAR, ['-xf', zip, '-C', gecici, '--strip-components', '2', ...FFMPEG_ARACLARI.map((ad) => `*/bin/${ad}`)], { windowsHide: true });
+    await (MAC ? macFfmpegAc(gecici) : winFfmpegAc(gecici, zip));
     for (const ad of FFMPEG_ARACLARI) {
       await calistir(path.join(gecici, ad), ['-version'], { windowsHide: true, timeout: 120_000 });
       await yenidenAdlandir(path.join(gecici, ad), path.join(bin, ad));

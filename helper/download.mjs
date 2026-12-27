@@ -6,10 +6,11 @@ import { copyFile, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { etkinYtdlp } from './update.mjs';
+import { etkinYtdlp, FFMPEG_ARACLARI } from './update.mjs';
 
 export const BIN = path.join(path.dirname(fileURLToPath(import.meta.url)), 'bin');
-const FFMPEG = path.join(BIN, 'ffmpeg.exe');
+const FFMPEG = path.join(BIN, FFMPEG_ARACLARI[0]);
+const WINDOWS = process.platform === 'win32';
 const GECICI_ONEK = 'hover-media-';
 
 export class IndirmeHatasi extends Error {
@@ -156,13 +157,17 @@ function calistir(dosya, argumanlar, { sinyal, satir } = {}) {
     if (sinyal?.aborted) return reddet(new IndirmeHatasi('iptal'));
     const surec = spawn(dosya, argumanlar, {
       windowsHide: true,
+      detached: !WINDOWS, // Mac'te kendi süreç grubu olur, alt süreçleriyle birlikte öldürülebilir.
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
     });
     let hata = '';
     let cikti = '';
     // yt-dlp, ffmpeg'i alt süreç olarak başlatır; yalnız üst süreci öldürmek yetmez.
-    const durdur = () => spawn('taskkill', ['/pid', String(surec.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+    const durdur = () => {
+      if (WINDOWS) return spawn('taskkill', ['/pid', String(surec.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+      try { process.kill(-surec.pid, 'SIGKILL'); } catch { /* Zaten bitmiş. */ }
+    };
     sinyal?.addEventListener('abort', durdur, { once: true });
 
     // yt-dlp indirme satırlarını stdout'a, birleştirme satırlarını stderr'e yazar.

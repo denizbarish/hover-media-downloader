@@ -2,6 +2,7 @@ helper/bin/
 helper/config.json
 helper/last-update.txt
 helper/bridge.bat
+helper/bridge.sh
 helper/com.hover_media_downloader.helper.json
 node_modules/
 *.pem

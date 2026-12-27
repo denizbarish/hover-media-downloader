@@ -65,7 +65,8 @@ function gerekirseGuncelle() {
 function goster(dosya) {
   const tam = path.resolve(String(dosya));
   if (!tam.startsWith(path.resolve(klasor) + path.sep) || !existsSync(tam)) return;
-  spawn('explorer.exe', [`/select,"${tam}"`], { windowsVerbatimArguments: true, detached: true, stdio: 'ignore' }).unref();
+  if (process.platform === 'darwin') spawn('/usr/bin/open', ['-R', tam], { detached: true, stdio: 'ignore' }).unref();
+  else spawn('explorer.exe', [`/select,"${tam}"`], { windowsVerbatimArguments: true, detached: true, stdio: 'ignore' }).unref();
 }
 
 function isle(mesaj) {

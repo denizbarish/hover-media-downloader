@@ -1,11 +1,11 @@
-// Çalıştırma: node --test "testler/*.test.mjs"
+// Çalıştırma: node --test "tests/*.test.mjs"
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
-import { beklenenOzet, eskiSurumleriSil, etkinYtdlp } from '../helper/update.mjs';
+import { beklenenOzet, eskiSurumleriSil, etkinYtdlp, EXE } from '../helper/update.mjs';
 import { dosyaSablonu, gecerliAdres, hataKodu, ilerlemeOlcer, indir, mp3Olcer, netscapeCerezleri, yonlendiren, ytdlpArgumanlari } from '../helper/download.mjs';
 
 const ortam = vm.createContext({ URL, URLSearchParams });
@@ -119,11 +119,11 @@ test('en yeni çalışır sürüm seçilir, eskisi silinir', async () => {
   assert.equal(etkinYtdlp(bin), null);
   for (const ad of ['yt-dlp-2026.9.30', 'yt-dlp-2026.12.12']) {
     mkdirSync(path.join(bin, ad));
-    writeFileSync(path.join(bin, ad, 'yt-dlp.exe'), '');
+    writeFileSync(path.join(bin, ad, EXE), '');
   }
   mkdirSync(path.join(bin, 'yt-dlp-2027.01.01')); // exe'si karantinaya alınmış sürüm
   mkdirSync(path.join(bin, 'gecici-1'));
-  assert.equal(etkinYtdlp(bin), path.join(bin, 'yt-dlp-2026.12.12', 'yt-dlp.exe'));
+  assert.equal(etkinYtdlp(bin), path.join(bin, 'yt-dlp-2026.12.12', EXE));
   await eskiSurumleriSil(bin);
   assert.ok(!existsSync(path.join(bin, 'yt-dlp-2026.9.30')));
   assert.ok(existsSync(etkinYtdlp(bin)));
