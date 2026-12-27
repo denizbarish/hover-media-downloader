@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Medya İndirici",
+  "version": "1.0.0",
+  "description": "Gördüğün görseli ve videoyu tek tıkla indirir.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxv7fF9BxDigWMxjDum8N5VP96Yaua1Wyrj27VxOAxDQLp7yPxBEbaIfGKHU6x6mHkEBorRVtjvcSL2cSzNlrI9pdKY/Qk/AMjWGRqDln4Zfzg59p07Sw4AlcPWpaDW0r72S7b8yYwm6zudER0Vwi5wXN5GulQm9CgezN/RtdYCJzuEScPrduaoOtm/ZUKRxiTg9s9/nlkZmaEIjOnL15TCnmiZ/vjx0ueRcdDEtE17oRU/vbU0GlVeU2O43S0X+JPthgAMTrXm91VG1V9rdjjHrFA+iPI2XHw/o5xAufp585fX0arf4A0TMbh/3ZUkwoqiwhUu2bHk34NwoIZqzO2QIDAQAB",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "contextMenus",
+    "cookies",
+    "declarativeNetRequestWithHostAccess",
+    "downloads",
+    "nativeMessaging",
+    "scripting",
+    "storage",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "arka.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "platform.js",
+        "icerik.js"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "16": "ikon16.png",
+    "48": "ikon48.png",
+    "128": "ikon128.png"
+  },
+  "action": {
+    "default_title": "Medyayı İndir",
+    "default_icon": {
+      "16": "ikon16.png",
+      "48": "ikon48.png",
+      "128": "ikon128.png"
+    }
+  },
+  "commands": {
+    "indir": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "İmlecin altındaki medyayı indir"
+    }
+  }
+}

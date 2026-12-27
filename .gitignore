@@ -1,0 +1,7 @@
+yardimci/bin/
+yardimci/ayar.json
+yardimci/guncelleme.txt
+yardimci/kopru.bat
+yardimci/com.medya_indirici.yardimci.json
+node_modules/
+*.pem
