@@ -66,19 +66,64 @@ const agiUnut = (sekme) => sirayla(() => chrome.storage.session.remove(agAnahtar
 chrome.webRequest.onBeforeRequest.addListener((istek) => { agiUnut(istek.tabId); }, { urls: ['<all_urls>'], types: ['main_frame'] });
 chrome.tabs.onRemoved.addListener(agiUnut);
 
-const metinAl = async (adres) => {
-  const yanit = await fetch(adres, { credentials: 'omit', signal: AbortSignal.timeout(5000) });
+/* Yerel ağ koruması */
+
+const yerelAg = (host) =>
+  /^(localhost|.*\.localhost|.*\.local|0\.0\.0\.0|127\..*|10\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*|\[.*\])$/.test(host.toLowerCase().replace(/\.+$/, ''));
+
+// Adres denetimi yönlendirmeleri göremez. Bu kurallar eklentinin kendi isteklerinde her adımda
+// işler; yerel bir sayfadaki medya için istenen adrese ayrıca izin verilir.
+const YEREL_KALIPLAR = [
+  '^https?://([^/]*\\.)?(localhost|local)\\.?(:[0-9]+)?/',
+  '^https?://(0|10|127)\\.[0-9.]+(:[0-9]+)?/',
+  '^https?://(192\\.168|169\\.254)\\.[0-9.]+(:[0-9]+)?/',
+  '^https?://172\\.(1[6-9]|2[0-9]|3[01])\\.[0-9.]+(:[0-9]+)?/',
+  '^https?://\\[',
+];
+const korumaHazir = chrome.declarativeNetRequest.updateSessionRules({
+  removeRuleIds: YEREL_KALIPLAR.map((_, i) => i + 1),
+  addRules: YEREL_KALIPLAR.map((regexFilter, i) => ({
+    id: i + 1,
+    condition: { regexFilter, initiatorDomains: [chrome.runtime.id], resourceTypes: ['xmlhttprequest'] },
+    action: { type: 'block' },
+  })),
+});
+
+async function geciciKural(adres, kural, istek) {
+  const id = 1000 + Math.floor(Math.random() * 1e9);
+  await chrome.declarativeNetRequest.updateSessionRules({ addRules: [{
+    id,
+    condition: { urlFilter: `|${adres.split('#')[0]}`, initiatorDomains: [chrome.runtime.id], resourceTypes: ['xmlhttprequest'] },
+    ...kural,
+  }] });
+  try {
+    return await istek();
+  } finally {
+    await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] });
+  }
+}
+
+async function guvenliFetch(adres, sayfa, secenekler) {
+  await korumaHazir;
+  if (!izinliAdres(adres, sayfa)) throw new Error('Yerel ağ adresi');
+  const istek = () => fetch(adres, secenekler);
+  const yerel = /^https?:/.test(adres) && yerelAg(new URL(adres).hostname);
+  return yerel ? geciciKural(adres, { priority: 2, action: { type: 'allow' } }, istek) : istek();
+}
+
+const metinAl = async (adres, sayfa) => {
+  const yanit = await guvenliFetch(adres, sayfa, { credentials: 'omit', signal: AbortSignal.timeout(5000) });
   return yanit.ok ? yanit.text() : '';
 };
 
 // Listenin toplam süresi ve kalite seçeneklerini içeren ana liste olup olmadığı.
-async function listeBilgisi(url) {
+async function listeBilgisi(url, sayfa) {
   try {
-    const metin = await metinAl(url);
+    const metin = await metinAl(url, sayfa);
     const dash = /mediaPresentationDuration="PT(?:([\d.]+)H)?(?:([\d.]+)M)?(?:([\d.]+)S)?"/.exec(metin);
     if (dash) return { url, ana: true, sure: Number(dash[1] ?? 0) * 3600 + Number(dash[2] ?? 0) * 60 + Number(dash[3] ?? 0) };
     const alt = /#EXT-X-STREAM-INF[^\n]*\n\s*([^#\s]\S*)/.exec(metin)?.[1];
-    const govde = alt ? await metinAl(new URL(alt, url).href) : metin;
+    const govde = alt ? await metinAl(new URL(alt, url).href, sayfa) : metin;
     const sure = [...govde.matchAll(/#EXTINF:([\d.]+)/g)].reduce((t, m) => t + Number(m[1]), 0);
     return { url, ana: Boolean(alt), sure: sure || null };
   } catch {
@@ -87,11 +132,11 @@ async function listeBilgisi(url) {
 }
 
 // Sayfada reklam ya da başka oynatıcı da olabilir: liste, videonun süresiyle eşleştirilir.
-async function agdanBul(sekme, kare, sure) {
+async function agdanBul(sekme, kare, sure, sayfa) {
   await kuyruk;
   const anahtar = agAnahtari(sekme);
   const kayitlar = ((await chrome.storage.session.get(anahtar))[anahtar] ?? []).filter((k) => k.kare === kare);
-  const listeler = await Promise.all(kayitlar.filter((k) => k.liste).slice(-12).map((k) => listeBilgisi(k.url)));
+  const listeler = await Promise.all(kayitlar.filter((k) => k.liste).slice(-12).map((k) => listeBilgisi(k.url, sayfa)));
   const analar = listeler.filter((l) => l.ana);
   const adaylar = analar.length ? analar : listeler;
   if (sure) {
@@ -108,9 +153,6 @@ async function agdanBul(sekme, kare, sure) {
 
 const dosyaAdi = (metin) =>
   (metin ?? '').replace(/[\\/:*?"<>|~\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 90).replace(/^[. ]+|[. ]+$/g, '') || 'image';
-
-const yerelAg = (host) =>
-  /^(localhost|.*\.local|0\.0\.0\.0|127\..*|10\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*|\[.*\])$/.test(host);
 
 // İnternetteki bir sayfa, tıklama üzerinden kullanıcının modemine ya da yerel ağına istek attıramaz.
 function izinliAdres(adres, sayfa) {
@@ -132,24 +174,14 @@ function icerikTuru(tip, bayt) {
 }
 
 // Doğrudan bağlantıyı kapatan siteler, görseli kendi sayfalarından istenince verir.
-async function kaynakSayfayla(adres, sayfa, istek) {
-  const id = 1 + Math.floor(Math.random() * 1e9);
-  await chrome.declarativeNetRequest.updateSessionRules({ addRules: [{
-    id,
-    condition: { urlFilter: `|${adres.split('#')[0]}`, initiatorDomains: [chrome.runtime.id], resourceTypes: ['xmlhttprequest'] },
-    action: { type: 'modifyHeaders', requestHeaders: [{ header: 'referer', operation: 'set', value: `${new URL(sayfa).origin}/` }] },
-  }] });
-  try {
-    return await istek();
-  } finally {
-    await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] });
-  }
-}
+const kaynakSayfayla = (adres, sayfa, istek) => geciciKural(adres, {
+  action: { type: 'modifyHeaders', requestHeaders: [{ header: 'referer', operation: 'set', value: `${new URL(sayfa).origin}/` }] },
+}, istek);
 
 async function gorselAl(adres, sayfa) {
   // Çerez yalnız sayfanın kendi kökenine gider; başka siteye oturumlu istek atılmaz.
   const ayniKoken = new URL(adres).origin === new URL(sayfa).origin;
-  const istek = () => fetch(adres, { headers: { Accept: GORSEL_KABUL }, credentials: ayniKoken ? 'include' : 'omit' });
+  const istek = () => guvenliFetch(adres, sayfa, { headers: { Accept: GORSEL_KABUL }, credentials: ayniKoken ? 'include' : 'omit' });
   let yanit = await istek();
   if (yanit.status === 401 || yanit.status === 403) yanit = await kaynakSayfayla(adres, sayfa, istek);
   if (!yanit.ok) return null;
@@ -200,7 +232,7 @@ async function videoIndir(id, is, gonderen, ilerleme) {
   if (is.drm) return { durum: 'hata', kod: 'drm' };
   const adresler = [...is.adresler];
   if (is.agdanBul) {
-    const ag = await agdanBul(gonderen.tab.id, gonderen.frameId, is.sure);
+    const ag = await agdanBul(gonderen.tab.id, gonderen.frameId, is.sure, gonderen.url);
     if (!adresler.length && ag.belirsiz) return { durum: 'hata', kod: 'belirsiz' };
     adresler.push(...ag.adresler);
   }
