@@ -152,7 +152,26 @@
     return stil.position === 'fixed' && (alfa ? Number(alfa[1]) > 0.3 : stil.backgroundColor.startsWith('rgb('));
   }
 
+  // Medyanın üstünü örten sabit başlık ya da kenar çubuğu. Tam ekran katmanlara perdeMi bakar.
+  function ortenKutu(el, x, y) {
+    const atalar = new Set();
+    for (let a = el; a; a = ustOge(a)) atalar.add(a);
+    for (const e of noktadakiler(x, y)) {
+      if (atalar.has(e)) return null;
+      for (let a = e; a && !atalar.has(a); a = ustOge(a)) {
+        if (!['fixed', 'sticky'].includes(getComputedStyle(a).position)) continue;
+        const r = a.getBoundingClientRect();
+        if (iceriyor(r, x, y) && (r.width < innerWidth * 0.95 || r.height < innerHeight * 0.95)) return r;
+      }
+    }
+    return null;
+  }
+
   function noktadakiMedya(x, y) {
+    const medya = altindakiMedya(x, y);
+    return medya && !ortenKutu(medya, x, y) ? medya : null;
+  }
+  function altindakiMedya(x, y) {
     const yigin = noktadakiler(x, y);
     // YouTube, oynatma başlamadan videoyu sıfır boyutta tutar ve üstüne kapak görseli koyar.
     const youtube = yigin[0]?.closest(YOUTUBE_OYNATICI)?.querySelector('video');
@@ -228,6 +247,7 @@
       if (kaydi) {
         if (!imlec || noktadakiMedya(imlec.x, imlec.y) !== hedef) return gizle();
         goster(hedef);
+        if (!hedef) return;
       }
       izle(kaydi ? r : onceki);
     });
@@ -237,6 +257,19 @@
     hedef = null;
     if (dugmeKatmani.kok.matches(':popover-open')) dugmeKatmani.kok.hidePopover();
   }
+  // Medyanın görünen kısmının sol üst köşesi; düğme oraya sığmıyorsa null.
+  function dugmeYeri(el, r, en, kaydir) {
+    let x = Math.max(r.left, 0) + 12;
+    let y = Math.max(r.top, 0) + 12 + kaydir;
+    for (let i = 0; i < 4; i += 1) {
+      if (x + en > Math.min(r.right, innerWidth) || y + 40 > Math.min(r.bottom, innerHeight)) return null;
+      const orten = ortenKutu(el, x + 1, y + 1) ?? ortenKutu(el, x + en - 1, y + 39);
+      if (!orten) return { x, y };
+      if (orten.width >= orten.height) y = orten.bottom + 12;
+      else x = orten.right + 12;
+    }
+    return null;
+  }
   function goster(el) {
     const r = kutu(el);
     // TikTok sol üstte kendi ses düğmesini gösterir.
@@ -245,8 +278,8 @@
     // X'teki GIF'ler sessiz videodur.
     const sesli = video && !videoIsi(el).gif;
     sesDugmesi.style.display = sesli ? '' : 'none';
-    const x = Math.min(Math.max(r.left, 0) + 12, innerWidth - (sesli ? 100 : 52));
-    const y = Math.min(Math.max(r.top, 0) + 12 + kaydir, innerHeight - 52);
+    const yer = dugmeYeri(el, r, sesli ? 88 : 40, kaydir);
+    if (!yer) return gizle();
     if (el !== hedef) {
       hedef = el;
       adlandir(dugme, yazi(video ? 'downloadVideo' : 'downloadImage'));
@@ -259,8 +292,8 @@
     style.setProperty('left', '0px', 'important');
     style.setProperty('top', '0px', 'important');
     const sifir = dugmeKatmani.kok.getBoundingClientRect();
-    style.setProperty('left', `${x - sifir.left}px`, 'important');
-    style.setProperty('top', `${y - sifir.top}px`, 'important');
+    style.setProperty('left', `${yer.x - sifir.left}px`, 'important');
+    style.setProperty('top', `${yer.y - sifir.top}px`, 'important');
   }
 
   // blob: adresi yalnız bu sayfada okunabilir, arka plana içerik olarak verilir.
