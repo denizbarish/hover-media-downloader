@@ -179,3 +179,10 @@ test('her dilde aynı metinler vardır ve kodun istediği her metin tanımlıdı
   const istenen = [...kod.matchAll(/yazi\('(\w+)'|getMessage\('(\w+)'|: '(error\w+)'|__MSG_(\w+)__/g)].map((e) => e.slice(1).find(Boolean));
   for (const anahtar of istenen) assert.ok(en[anahtar], anahtar);
 });
+
+test('yerel ağ denetimi IP adresleriyle benzer görünen alan adlarını ayırır', () => {
+  const kod = readFileSync(new URL('../extension/background.js', import.meta.url), 'utf8');
+  const yerelAg = vm.runInNewContext(`${/const YEREL_AD[\s\S]*?\n}\n/.exec(kod)[0]}; yerelAg`);
+  for (const ad of ['localhost', 'LOCALHOST.', 'router', 'nas.lan', 'fritz.box', '127.0.0.1', '10.0.0.1', '100.64.0.1', '172.16.0.1', '192.168.1.1', '169.254.1.1', '[::1]']) assert.ok(yerelAg(ad), ad);
+  for (const ad of ['10.example.com', '127.example.com', '100.64.example.com', '192.168.example.com', '0.example.com', '100.63.0.1', '172.32.0.1', '8.8.8.8', 'example.com']) assert.ok(!yerelAg(ad), ad);
+});

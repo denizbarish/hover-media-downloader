@@ -68,8 +68,13 @@ chrome.tabs.onRemoved.addListener(agiUnut);
 
 /* Yerel ağ koruması */
 
-const yerelAg = (host) =>
-  /^([^.]+|.*\.(localhost|local|lan|internal|home\.arpa)|(.*\.)?fritz\.box|(0|10|127)\..*|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*|\[.*\])$/.test(host.toLowerCase().replace(/\.+$/, ''));
+const YEREL_AD = /^([^.]+|.*\.(localhost|local|lan|internal|home\.arpa)|(.*\.)?fritz\.box|\[.*\])$/;
+const YEREL_IP = /^((0|10|127)\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/;
+function yerelAg(host) {
+  const ad = host.toLowerCase().replace(/\.+$/, '');
+  // "10.ornek.com" bir IP değil, herkesin alabileceği bir alan adıdır.
+  return /^\d+(\.\d+){3}$/.test(ad) ? YEREL_IP.test(ad) : YEREL_AD.test(ad);
+}
 
 // Adres denetimi yönlendirmeleri göremez. Bu kurallar eklentinin kendi isteklerinde her adımda
 // işler; yerel bir sayfadaki medya için istenen adrese ayrıca izin verilir.
