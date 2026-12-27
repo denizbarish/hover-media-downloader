@@ -5,6 +5,7 @@
   const YOUTUBE_OYNATICI = '#movie_player, #shorts-player';
   const EN_KUCUK = 120;
   const DURGUN_SURE = 2500;
+  const KAYDIRMA_ARASI = 150;
   // Metinler _locales klasöründedir; dil, tarayıcının dilinden gelir.
   const yazi = (anahtar, ...degerler) => chrome.i18n.getMessage(anahtar, degerler.map(String));
   const DIL = yazi('locale');
@@ -208,6 +209,8 @@
   let sagTik = null;
   let durgunluk = null;
   let sonBakis = 0;
+  let bakis = null;
+  let sonKaydirma = -Infinity;
 
   function gizle() {
     hedef = null;
@@ -256,32 +259,55 @@
   const dinle = (tur, islev) => addEventListener(tur, islev, { capture: true, passive: true, signal: denetim.signal });
 
   function kapat() {
+    clearTimeout(bakis);
+    clearTimeout(durgunluk);
     for (const k of acik.values()) { clearTimeout(k.sure); clearInterval(k.sayac); }
     denetim.abort();
     dugmeKatmani.kok.remove();
     bildirimKatmani?.kok.remove();
   }
 
+  function bak(x, y) {
+    sonBakis = performance.now();
+    const medya = noktadakiMedya(x, y);
+    clearTimeout(durgunluk);
+    if (!medya) return gizle();
+    goster(medya);
+    // Gömülü çerçeve, imlecin dışarı çıktığını her zaman öğrenemez.
+    if (medya instanceof HTMLVideoElement || window !== top) durgunluk = setTimeout(gizle, DURGUN_SURE);
+  }
+
   dinle('pointermove', (e) => {
     if (!chrome.runtime?.id) return kapat(); // Eklenti yenilendi, bu kopya artık bağlı değil.
     if (!e.isTrusted || e.pointerType === 'touch') return;
+    // Sayfa imlecin altında kayınca Chrome, fare oynamadan da pointermove gönderebilir. Bu olay düğmeyi
+    // açamaz, yalnız altından medyası kaçan düğmeyi kapatır.
+    if (imlec?.x === e.clientX && imlec.y === e.clientY) {
+      if (hedef && e.composedPath()[0] !== dugmeKatmani.kok && noktadakiMedya(e.clientX, e.clientY) !== hedef) gizle();
+      return;
+    }
     imlec = { x: e.clientX, y: e.clientY };
+    clearTimeout(bakis);
+    if (e.timeStamp - sonKaydirma < KAYDIRMA_ARASI) return;
     if (e.composedPath()[0] === dugmeKatmani.kok) {
       clearTimeout(durgunluk);
       if (!hedef?.isConnected) gizle();
       return;
     }
-    if (e.timeStamp - sonBakis < 80) return;
-    sonBakis = e.timeStamp;
-    const medya = noktadakiMedya(e.clientX, e.clientY);
-    clearTimeout(durgunluk);
-    if (!medya) return gizle();
-    goster(medya);
-    if (medya instanceof HTMLVideoElement) durgunluk = setTimeout(gizle, DURGUN_SURE);
+    // Sık gelen hareketler seyreltilir ama sonuncusu atlanmaz; yoksa hızla ayrılınca düğme ekranda kalır.
+    const kalan = 80 - (performance.now() - sonBakis);
+    if (kalan > 0) bakis = setTimeout(bak, kalan, e.clientX, e.clientY);
+    else bak(e.clientX, e.clientY);
   });
-  dinle('scroll', gizle);
+  // wheel: gömülü oynatıcı, kendisini taşıyan sayfanın scroll olayını görmez.
+  for (const tur of ['scroll', 'wheel']) dinle(tur, (e) => {
+    sonKaydirma = e.timeStamp;
+    clearTimeout(bakis);
+    clearTimeout(durgunluk);
+    gizle();
+  });
   dinle('contextmenu', (e) => { sagTik = { x: e.clientX, y: e.clientY }; });
-  document.documentElement.addEventListener('pointerleave', () => { imlec = null; gizle(); }, { signal: denetim.signal });
+  document.documentElement.addEventListener('pointerleave', () => { imlec = null; clearTimeout(bakis); gizle(); }, { signal: denetim.signal });
 
   /* Bildirimler: yalnız ana çerçevede */
 
