@@ -5,7 +5,7 @@
   const YOUTUBE_OYNATICI = '#movie_player, #shorts-player';
   const EN_KUCUK = 120;
   const DURGUN_SURE = 2500;
-  const KAYDIRMA_ARASI = 150;
+  const KAYDIRMA_ARASI = 300;
   // Metinler _locales klasöründedir; dil, tarayıcının dilinden gelir.
   const yazi = (anahtar, ...degerler) => chrome.i18n.getMessage(anahtar, degerler.map(String));
   const DIL = yazi('locale');
@@ -28,11 +28,13 @@
 
   const STIL = `
     :host { all: initial; }
+    /* all: initial, tarayıcının kapalı popover'ı gizleyen kuralını da siler. */
+    :host(:not(:popover-open)) { display: none; }
     * { box-sizing: border-box; font: 500 14px/20px system-ui, "Segoe UI", sans-serif; }
     button { cursor: pointer; border: 0; }
     button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #0b57d0; }
     svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .dugmeler { position: fixed; display: flex; gap: 8px; }
+    .dugmeler { position: absolute; left: 0; top: 0; display: flex; gap: 8px; }
     .indir { width: 40px; height: 40px; padding: 10px; border-radius: 12px; background: #15181d; color: #fff;
       box-shadow: 0 0 0 1px rgb(255 255 255 / .28), 0 4px 14px rgb(0 0 0 / .35); transition: background-color .12s; pointer-events: auto; }
     .indir:hover { background: #0b57d0; }
@@ -97,7 +99,10 @@
     kok.showPopover();
   }
 
+  // Düğme ekrana değil sayfaya bağlıdır: sayfa meşgulken kaydırma, düğmeyi kapatan koddan önce ekrana
+  // yansır; ekrana sabit düğme o sırada medyadan kopup asılı görünür.
   const dugmeKatmani = katmanKur();
+  for (const [ad, deger] of [['position', 'absolute'], ['inset', 'auto'], ['width', '0'], ['height', '0']]) dugmeKatmani.kok.style.setProperty(ad, deger, 'important');
   const dugmeler = oge('div', 'dugmeler');
   const dugmeYap = (yol, ses) => {
     const yeni = oge('button', 'indir');
@@ -240,14 +245,22 @@
     // X'teki GIF'ler sessiz videodur.
     const sesli = video && !videoIsi(el).gif;
     sesDugmesi.style.display = sesli ? '' : 'none';
-    dugmeler.style.left = `${Math.min(Math.max(r.left, 0) + 12, innerWidth - (sesli ? 100 : 52))}px`;
-    dugmeler.style.top = `${Math.min(Math.max(r.top, 0) + 12 + kaydir, innerHeight - 52)}px`;
-    if (el === hedef) return;
-    hedef = el;
-    adlandir(dugme, yazi(video ? 'downloadVideo' : 'downloadImage'));
-    oneGetir(dugmeKatmani);
-    cancelAnimationFrame(kare);
-    izle(r);
+    const x = Math.min(Math.max(r.left, 0) + 12, innerWidth - (sesli ? 100 : 52));
+    const y = Math.min(Math.max(r.top, 0) + 12 + kaydir, innerHeight - 52);
+    if (el !== hedef) {
+      hedef = el;
+      adlandir(dugme, yazi(video ? 'downloadVideo' : 'downloadImage'));
+      oneGetir(dugmeKatmani);
+      cancelAnimationFrame(kare);
+      izle(r);
+    }
+    // Sayfanın kendi konumlandırması ne olursa olsun: katmanı ölç, farkı kapat.
+    const { style } = dugmeKatmani.kok;
+    style.setProperty('left', '0px', 'important');
+    style.setProperty('top', '0px', 'important');
+    const sifir = dugmeKatmani.kok.getBoundingClientRect();
+    style.setProperty('left', `${x - sifir.left}px`, 'important');
+    style.setProperty('top', `${y - sifir.top}px`, 'important');
   }
 
   // blob: adresi yalnız bu sayfada okunabilir, arka plana içerik olarak verilir.
