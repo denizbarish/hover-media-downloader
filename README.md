@@ -1,6 +1,6 @@
 # Hover Media Downloader
 
-**A Chrome extension that downloads the video, image or GIF under your cursor with one click.** Works on YouTube, TikTok (no watermark), Instagram, X (Twitter) and most other sites, and can save audio only as MP3. Runs on Windows, powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org/).
+**A Chrome extension that downloads the video, image or GIF under your cursor with one click.** Works on YouTube, TikTok (no watermark), Instagram, X (Twitter) and most other sites, and can save audio only as MP3. Runs on Windows and macOS, powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org/).
 
 [Türkçe](README.tr.md)
 
@@ -29,25 +29,29 @@ DRM-protected content and ongoing live streams are not supported.
 | Reddit, Vimeo | Asked for a login in our test; not tested while logged in |
 | Facebook, Pinterest, LinkedIn | Not tested |
 
-## Install (Windows 10 and 11)
+## Install
 
 You need [Node.js](https://nodejs.org/) 22 or later and about 400 MB of free space. Admin rights are not needed.
 
 1. Download this repository (Code, Download ZIP) and extract it, or use `git clone`.
-2. In that folder, run `powershell -ExecutionPolicy Bypass -File install.ps1`
+2. In that folder, run:
+   - Windows 10 and 11: `powershell -ExecutionPolicy Bypass -File install.ps1`
+   - macOS (Apple silicon and Intel): `bash install.sh`
 3. Open `chrome://extensions` and turn on Developer mode.
-4. Click "Load unpacked" and select `%USERPROFILE%\HoverMediaDownloader\extension`.
+4. Click "Load unpacked" and select the `extension` folder inside `HoverMediaDownloader` in your user folder.
 
-The script copies the files to `%USERPROFILE%\HoverMediaDownloader`, downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://github.com/BtbN/FFmpeg-Builds) and checks their SHA-256 hashes, then registers the helper program for Chrome, Edge, Brave and Chromium. The extension has been tested only in Chrome and Chromium.
+The script copies the files to `HoverMediaDownloader` in your user folder, downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg ([Windows build](https://github.com/BtbN/FFmpeg-Builds), [macOS build](https://github.com/eugeneware/ffmpeg-static)) and checks their SHA-256 hashes, then registers the helper program for Chrome, Edge, Brave and Chromium. The extension has been tested only in Chrome and Chromium.
+
+**macOS support is experimental:** installing and downloading video and MP3 are tested automatically on GitHub's Apple silicon and Intel Macs with Chromium, but nobody has confirmed it in Chrome on a personal Mac yet. macOS may ask once whether Chrome can access your Downloads folder; allow it. Please open an issue if something does not work.
 
 **Update:** download the new version, repeat step 2, then reload the extension.
-**Uninstall:** `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall`
+**Uninstall:** `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall` on Windows, `bash install.sh --uninstall` on macOS.
 
 ## Usage
 
 - Move the cursor over the media and click the button at its top left. The note button saves audio only.
 - Or right-click and choose "Download Media".
-- Or press Alt+Shift+D or click the toolbar icon to save the media under the cursor, or the largest one on screen.
+- Or press Alt+Shift+D (Option+Shift+D on a Mac) or click the toolbar icon to save the media under the cursor, or the largest one on screen.
 
 Files are saved to your Downloads folder.
 
@@ -69,7 +73,7 @@ Code comments and internal names are in Turkish.
 - `helper/download.mjs`: runs yt-dlp and ffmpeg, calculates progress.
 - `helper/update.mjs`: installs and updates yt-dlp and ffmpeg.
 
-Run the tests with `node --test "tests/*.test.mjs"`
+Run the unit tests with `node --test "tests/*.test.mjs"`. `tests/e2e.mjs` tries the installed extension in a real Chromium; GitHub Actions runs both on Windows and macOS.
 
 ## Responsible use
 

@@ -30,6 +30,7 @@ export const FFMPEG_ARACLARI = MAC ? ['ffmpeg', 'ffprobe'] : ['ffmpeg.exe', 'ffp
 const TAR = MAC ? '/usr/bin/tar' : path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
 
 function surumler(bin) {
+  if (!existsSync(bin)) return [];
   return readdirSync(bin)
     .filter((ad) => /^yt-dlp-[\d.]+$/.test(ad))
     .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));

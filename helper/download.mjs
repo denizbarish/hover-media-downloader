@@ -244,6 +244,7 @@ async function teslimEt(dosya, klasor) {
 export async function indir({ adresler, sayfa, klasor, cerezler, gif, tekOge, baslik, ses }, { sinyal, ilerleme } = {}) {
   const uygun = (adresler ?? []).filter(gecerliAdres);
   if (!uygun.length) throw new IndirmeHatasi('bulunamadi');
+  if (sinyal?.aborted) throw new IndirmeHatasi('iptal');
 
   const ytdlp = etkinYtdlp(BIN);
   if (!ytdlp) throw new IndirmeHatasi('eksik-arac');

@@ -1,6 +1,6 @@
 # Hover Media Downloader
 
-**İmlecin altındaki videoyu, görseli ya da GIF'i tek tıkla indiren Chrome eklentisi.** YouTube, TikTok (filigransız), Instagram, X ve çoğu sitede çalışır, istersen yalnız sesi MP3 olarak indirir. Windows içindir; yt-dlp ve ffmpeg kullanır.
+**İmlecin altındaki videoyu, görseli ya da GIF'i tek tıkla indiren Chrome eklentisi.** YouTube, TikTok (filigransız), Instagram, X ve çoğu sitede çalışır, istersen yalnız sesi MP3 olarak indirir. Windows ve macOS'te çalışır; yt-dlp ve ffmpeg kullanır.
 
 [English](README.md)
 
@@ -29,25 +29,29 @@ DRM korumalı içerik ve süren canlı yayınlar indirilmez.
 | Reddit, Vimeo | Denemede giriş istedi; giriş yapılmış hesapla denenmedi |
 | Facebook, Pinterest, LinkedIn | Denenmedi |
 
-## Kurulum (Windows 10 ve 11)
+## Kurulum
 
 [Node.js](https://nodejs.org/) 22 ya da üstü ve yaklaşık 400 MB boş alan gerekir. Yönetici izni gerekmez.
 
 1. Depoyu indir (Code, Download ZIP) ve klasöre çıkar ya da `git clone` ile al.
-2. Klasörde çalıştır: `powershell -ExecutionPolicy Bypass -File install.ps1`
+2. Klasörde çalıştır:
+   - Windows 10 ve 11: `powershell -ExecutionPolicy Bypass -File install.ps1`
+   - macOS (Apple çipli ve Intel): `bash install.sh`
 3. `chrome://extensions` sayfasında Geliştirici modu'nu aç.
-4. "Paketlenmemiş öğe yükle" ile `%USERPROFILE%\HoverMediaDownloader\extension` klasörünü seç.
+4. "Paketlenmemiş öğe yükle" ile kullanıcı klasöründeki `HoverMediaDownloader` içinden `extension` klasörünü seç.
 
-Betik dosyaları `%USERPROFILE%\HoverMediaDownloader` klasörüne kopyalar, [yt-dlp](https://github.com/yt-dlp/yt-dlp) ile [ffmpeg](https://github.com/BtbN/FFmpeg-Builds)'i indirip SHA-256 özetlerini denetler ve yardımcı programı Chrome, Edge, Brave ve Chromium'a tanıtır. Eklenti yalnız Chrome ve Chromium'da denendi.
+Betik dosyaları kullanıcı klasöründeki `HoverMediaDownloader` klasörüne kopyalar, [yt-dlp](https://github.com/yt-dlp/yt-dlp) ile ffmpeg'i ([Windows sürümü](https://github.com/BtbN/FFmpeg-Builds), [macOS sürümü](https://github.com/eugeneware/ffmpeg-static)) indirip SHA-256 özetlerini denetler ve yardımcı programı Chrome, Edge, Brave ve Chromium'a tanıtır. Eklenti yalnız Chrome ve Chromium'da denendi.
+
+**macOS desteği deneysel:** kurulum, video ve MP3 indirme GitHub'ın Apple çipli ve Intel Mac'lerinde Chromium ile otomatik deneniyor, ama henüz kimse kendi Mac'indeki Chrome'da doğrulamadı. macOS, Chrome'un İndirilenler klasörüne erişmesine izin isteyebilir; izin ver. Çalışmayan bir şey olursa issue aç.
 
 **Güncelleme:** yeni sürümü indirip 2. adımı tekrarla, sonra eklentiyi yenile.
-**Kaldırma:** `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall`
+**Kaldırma:** Windows'ta `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall`, macOS'te `bash install.sh --uninstall`
 
 ## Kullanım
 
 - İmleci medyanın üstüne getir, sol üstte çıkan düğmeye bas. Nota düğmesi yalnız sesi indirir.
 - Sağ tık, "Medyayı İndir".
-- Alt+Shift+D ya da araç çubuğu simgesi: imlecin altındaki, yoksa ekrandaki en büyük medya.
+- Alt+Shift+D (Mac'te Option+Shift+D) ya da araç çubuğu simgesi: imlecin altındaki, yoksa ekrandaki en büyük medya.
 
 ## Gizlilik ve izinler
 
@@ -65,7 +69,7 @@ Betik dosyaları `%USERPROFILE%\HoverMediaDownloader` klasörüne kopyalar, [yt-
 - `helper/download.mjs`: yt-dlp ve ffmpeg çağrıları, ilerleme hesabı.
 - `helper/update.mjs`: yt-dlp ve ffmpeg'in indirilmesi ve güncellenmesi.
 
-Test: `node --test "tests/*.test.mjs"`
+Birim testleri: `node --test "tests/*.test.mjs"`. `tests/e2e.mjs` kurulu eklentiyi gerçek Chromium'da dener; GitHub Actions ikisini de Windows ve macOS'te çalıştırır.
 
 ## Sorumluluk
 
